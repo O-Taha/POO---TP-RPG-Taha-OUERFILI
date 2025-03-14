@@ -1,4 +1,5 @@
 from tp1.personnage import * #Ne pas oublier de mettre toutes les classes à importer, pas juste "Personnage"
+import math
 
 def test_ajouter_pv():
     pv_initial = 10
@@ -30,3 +31,11 @@ def test_paladin():
     aggresseur = Guerrier(10, "Voleur", 10)
     vindicative.attaquer(aggresseur)
     assert aggresseur.pv <= 0
+
+def test_distance():
+    perso1 = Guerrier(100, "1")
+    perso2 = Guerrier(100, "2", 1, 0)
+    assert perso2.x == 1 and perso2.y == 0
+    assert Personnage.distance(perso1, perso2) == 1
+    perso2.bouger(0, 1)
+    assert Personnage.distance(perso1, perso2) == math.sqrt(2)

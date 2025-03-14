@@ -1,7 +1,13 @@
 import random
+import math
 
 class Personnage:
-    def __init__(self, pv: int, nom: str, x: int = 0, y: int = 0):
+    
+    @classmethod
+    def distance(cls, perso1, perso2) -> int:
+        return math.sqrt(((perso1.__x)-(perso2.__x))**2 + ((perso1.__y)-(perso2.__y))**2)
+    
+    def __init__(self, pv: int, nom: str, x: float = 0.0, y: float = 0.0):
         self.__pv = pv
         self.__nom = nom
 
@@ -9,11 +15,22 @@ class Personnage:
         self.__action = "Naissance"
         self.__x = x
         self.__y = y
-
     
+    def bouger(self, dx: float, dy: float):
+        self.__x += dx
+        self.__y += dy
+
     @property
     def pv(self):
         return self.__pv
+
+    @property
+    def x(self):
+        return self.__x
+    
+    @property
+    def y(self):
+        return self.__y
     
     def ajouter_pv(self, pv: int):
         self.__pv += pv
@@ -41,8 +58,8 @@ class ISoigner():
 ##############
 
 class Guerrier(Personnage, IAttaquer):
-    def __init__(self, pv: int, nom: str, x: int = 0, y: int = 0, atk = random.randint(10, 90)):
-        Personnage.__init__(self, pv, nom)
+    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, atk = random.randint(10, 90)):
+        Personnage.__init__(self, pv, nom, x, y)
         self.__atk = atk
         self.__stats = f"\n\t\t| Points d'attaque: {self.__atk}"
 
@@ -53,8 +70,8 @@ class Guerrier(Personnage, IAttaquer):
         return Personnage.__str__(self) + self.__stats
 
 class Soigneur(Personnage, ISoigner):
-    def __init__(self, pv: int, nom: str, x: int = 0, y: int = 0, soin = random.randint(10, 90)):
-        Personnage.__init__(self, pv, nom)
+    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, soin = random.randint(10, 90)):
+        Personnage.__init__(self, pv, nom, x, y)
         self.__soin = soin
         self.__stats = f"\n\t\t| Points de soin: {self.__soin}"
         #self.__action = ""
@@ -66,8 +83,8 @@ class Soigneur(Personnage, ISoigner):
         return Personnage.__str__(self) + self.__stats
 
 class Paladin(Personnage, IAttaquer, ISoigner):
-    def __init__(self, pv: int, nom: str, x: int = 0, y: int = 0, atk = random.randint(10, 90), soin = random.randint(10, 90)):
-        Personnage.__init__(self, pv, nom)
+    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, atk = random.randint(10, 90), soin = random.randint(10, 90)):
+        Personnage.__init__(self, pv, nom, x, y)
         self.__atk = atk
         self.__soin = soin
         self.__stats = f"\n\t\t| Points d'attaque: {self.__atk}\n\t\t| Points de soin: {self.__soin}"

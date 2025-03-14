@@ -7,6 +7,10 @@ def random_personnage() -> Personnage:
     return Personnage(pv=random_pv, nom=random_nom)
 
 def main():
+    # -> ToDo : 
+        # Mettre diagramme au propre sur Draw.io
+        # Initialiser le champ action
+
     ##################################
     #Initialiser les personnages ici!#
     ##################################
@@ -21,7 +25,6 @@ def main():
     #Question 1#
     ############
     # Modéliser les différents personnages      
-        # -> ToDo : Mettre au propre sur Draw.io
     # Veiller à avoir plusieurs personnages de chaque type 
         # (par exemple plusieurs guerriers avec des caractéristiques/attaques différentes).
         # -> Instancier
@@ -52,6 +55,8 @@ def main():
         # la récupéation du blessé prend plusieurs jours
         # ...
     #Tester votre code avec pytest
+    perso2 = Guerrier(100, "2", 1.0, 0)
+    print(perso2)
 
 if __name__ == "__main__":
     main()
