@@ -14,19 +14,19 @@ def test_se_reposer():
     assert p.pv > initial_pv
 
 def test_attaquer():
-    victime = Soigneur(10, "Mamie", 10)
-    aggresseur = Guerrier(10, "Voleur", 10)
+    victime = Soigneur(10, "Mamie")
+    aggresseur = Guerrier(10, "Voleur", None, None, 10)
     aggresseur.attaquer(victime)
     assert victime.pv == 0
 
 def test_soigner():
     victime = Soigneur(0, "Mamie", 10)
-    docteur = Soigneur(10, "Médecin", 10)
+    docteur = Soigneur(10, "Médecin", None, None, 10)
     docteur.soigner(victime)
     assert victime.pv == 10
 
 def test_paladin():
-    vindicative = Paladin(100, "Super Mamie", 50, 50)
+    vindicative = Paladin(100, "Super Mamie", None, None, 50, 50)
     aggresseur = Guerrier(10, "Voleur", 10)
     vindicative.attaquer(aggresseur)
     assert aggresseur.pv <= 0
