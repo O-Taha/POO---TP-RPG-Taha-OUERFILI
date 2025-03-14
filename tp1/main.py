@@ -29,7 +29,7 @@ def main():
         # -> Un héritage d'interface est bien un niveau de hiérarchie ?
     # Coder en Python cette modélisation. 
     # Tester vos classes avec pytest.
-    
+
     victime = Soigneur(10, "Mamie", 50)
     aggresseur = Guerrier(10, "Voleur", 20)
     aggresseur.attaquer(victime)
@@ -37,6 +37,8 @@ def main():
     print(aggresseur)
     victime.soigner(victime)
     print(victime)
+    genie = Paladin(20, "Astronaute", 30, 10)
+    print(genie)
     
 
 if __name__ == "__main__":
