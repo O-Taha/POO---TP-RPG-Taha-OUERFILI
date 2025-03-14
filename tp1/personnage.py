@@ -17,9 +17,9 @@ class Personnage:
     def __str__(self) -> str:
         return f"nom: {self.__nom}\nPV: {self.__pv}"
 
-"""""""""""""""""""""""""""""""""
-"Classes abstraites & Interfaces"
-"""""""""""""""""""""""""""""""""
+#################################
+#Classes abstraites & Interfaces#
+#################################
 
 class IAttaquer():
     def attaquer(personnage: Personnage):
