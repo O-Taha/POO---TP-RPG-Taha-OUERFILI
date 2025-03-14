@@ -30,16 +30,28 @@ def main():
     # Coder en Python cette modélisation. 
     # Tester vos classes avec pytest.
 
-    victime = Soigneur(10, "Mamie", 50)
-    aggresseur = Guerrier(10, "Voleur", 20)
+    victime = Soigneur(10, "Mamie")
+    aggresseur = Guerrier(10, "Voleur")
     aggresseur.attaquer(victime)
     print(victime)
     print(aggresseur)
-    victime.soigner(victime)
-    print(victime)
     genie = Paladin(20, "Astronaute", 30, 10)
     print(genie)
     
+    ############
+    #Question 3#
+    ############
+    # Implémenter des guerriers, soigneurs et paladins qui combattront et 
+    # soigneront différemment les uns des autres. Voici quelques exemples :
+        # l’attaquant ne blesse son adversaire que si celui-ci est proche : à chaque attaque on
+        # pourra déterminer aléatoirement la distance entre les personnages
+        # certains combattant font plus de dommages lorsqu’ils sont loin
+        # certains combattants peuvent subir eux-mêmes des dommages lorsqu’ils attaquent
+        # le soigneur ne peut soigner que si le blessé est proche
+        # le soigneur perd des points de vie lorsqu’il soigne
+        # la récupéation du blessé prend plusieurs jours
+        # ...
+    #Tester votre code avec pytest
 
 if __name__ == "__main__":
     main()
