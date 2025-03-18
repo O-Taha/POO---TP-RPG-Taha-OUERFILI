@@ -7,19 +7,16 @@ def random_personnage() -> Personnage:
     return Personnage(pv=random_pv, nom=random_nom)
 
 def main():
-    # -> ToDo : 
-        # Mettre diagramme au propre sur Draw.io
-        # Initialiser le champ action
 
     ##################################
     #Initialiser les personnages ici!#
     ##################################
-    p = random_personnage()
+    """p = random_personnage()
     print(p)
     p.ajouter_pv(10)
     print(p)
     p.se_reposer()
-    print(p)
+    print(p)"""
 
     ############
     #Question 1#
@@ -33,13 +30,13 @@ def main():
     # Coder en Python cette modélisation. 
     # Tester vos classes avec pytest.
 
-    victime = Soigneur(10, "Mamie")
+    """victime = Soigneur(10, "Mamie")
     aggresseur = Guerrier(10, "Voleur")
     aggresseur.attaquer(victime)
     print(victime)
     print(aggresseur)
     genie = Paladin(20, "Astronaute", 30, 10)
-    print(genie)
+    print(genie)"""
     
     ############
     #Question 3#
@@ -55,8 +52,15 @@ def main():
         # la récupéation du blessé prend plusieurs jours
         # ...
     #Tester votre code avec pytest
-    perso2 = Guerrier(100, "2", 1.0, 0)
-    print(perso2)
+
+    # Testeur d'équilibrage des attaques
+    perso1 = Guerrier(100, "1", 0, 0)
+    perso2 = Guerrier(100, "2", 0, 0)
+    for i in range(1, 6):
+        print(f'\nAttaque {i}')
+        perso1.attaquer(perso2)
+        print(perso1) # On s'assure visuellement que la position a changé aléatoirement
+        print(perso2) 
 
 if __name__ == "__main__":
     main()

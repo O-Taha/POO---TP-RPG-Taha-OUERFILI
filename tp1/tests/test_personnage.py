@@ -16,9 +16,9 @@ def test_se_reposer():
 
 def test_attaquer():
     victime = Soigneur(10, "Mamie")
-    aggresseur = Guerrier(10, "Voleur", None, None, 10)
+    aggresseur = Guerrier(10, "Voleur", 0, 0, 10)
     aggresseur.attaquer(victime)
-    assert victime.pv == 0
+    assert victime.pv <= 10
 
 def test_soigner():
     victime = Soigneur(0, "Mamie", 10)
@@ -39,3 +39,17 @@ def test_distance():
     assert Personnage.distance(perso1, perso2) == 1
     perso2.bouger(0, 1)
     assert Personnage.distance(perso1, perso2) == math.sqrt(2)
+
+def test_attaque_distance():
+    perso1 = Guerrier(100, "1", 0, 0, 10)
+    perso2 = Guerrier(100, "2", 1, 0)
+    perso1.attaquer(perso2)
+    print(perso1)
+    assert perso2.pv >= 90
+
+    inchange = perso2.pv
+    perso2.bouger(20,0)
+    perso1.attaquer(perso2)
+    assert Personnage.distance(perso1, perso2) > 10
+    assert perso2.pv == inchange
+

@@ -4,17 +4,17 @@ import math
 class Personnage:
     
     @classmethod
-    def distance(cls, perso1, perso2) -> int:
+    def distance(cls, perso1, perso2) -> float:
         return math.sqrt(((perso1.__x)-(perso2.__x))**2 + ((perso1.__y)-(perso2.__y))**2)
     
     def __init__(self, pv: int, nom: str, x: float = 0.0, y: float = 0.0):
         self.__pv = pv
         self.__nom = nom
+        self.__x = x
+        self.__y = y
 
         self.__stats = ""
         self.__action = "Naissance"
-        self.__x = x
-        self.__y = y
     
     def bouger(self, dx: float, dy: float):
         self.__x += dx
@@ -58,19 +58,33 @@ class ISoigner():
 ##############
 
 class Guerrier(Personnage, IAttaquer):
-    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, atk = random.randint(10, 90)):
+    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, atk = random.randint(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self.__atk = atk
         self.__stats = f"\n\t\t| Points d'attaque: {self.__atk}"
 
     def attaquer(self, other: Personnage):
-        other.ajouter_pv(-(self.__atk))
+        # Calcul d'une distance aléatoire
+        self.bouger(random.randint(-1, 1),random.randint(-1, 1))
+        other.bouger(random.randint(-1, 1),random.randint(-1, 1))
+
+        # Obligation d'une distance non-nulle
+        if (Personnage.distance(self, other) == 0):  
+            other.bouger(1,0)
+        dist = Personnage.distance(self, other)
+
+        if (dist < 10):
+            return other.ajouter_pv(-(self.__atk)//int(dist))
+            # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
+            # attaque inversement proportionnelle
+                # * 10 pour augmenter les dégats
+        print("Attaque échouée...")
 
     def __str__(self) -> str:
         return Personnage.__str__(self) + self.__stats
 
 class Soigneur(Personnage, ISoigner):
-    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, soin = random.randint(10, 90)):
+    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, soin = random.randint(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self.__soin = soin
         self.__stats = f"\n\t\t| Points de soin: {self.__soin}"
