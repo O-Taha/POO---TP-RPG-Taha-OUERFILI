@@ -27,10 +27,13 @@ def test_soigner():
     assert victime.pv == 10
 
 def test_paladin():
-    vindicative = Paladin(100, "Super Mamie", None, None, 50, 50)
-    aggresseur = Guerrier(10, "Voleur", 10)
+    vindicative = Paladin(100, "Super Mamie", None, None, 50)
+    aggresseur = Guerrier(50, "Voleur", 10)
+    assert vindicative._atk == 100 - vindicative._soin
     vindicative.attaquer(aggresseur)
-    assert aggresseur.pv <= 0
+    assert aggresseur.pv == 0
+    vindicative.soigner(aggresseur)
+    assert aggresseur.pv == 50
 
 def test_distance():
     perso1 = Guerrier(100, "1")

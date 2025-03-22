@@ -64,11 +64,11 @@ def main():
         print(perso2) 
     """
 
-    perso1 = Martyr(100, "1")
+    perso1 = Paladin(100, "1")
     print(perso1)
-    perso2 = Martyr(100, "1")
+    perso2 = Paladin(100, "1")
     print(perso2)
-    perso2 = Guerrier(100, "1")
+    perso2 = Paladin(100, "1", 0, 0, 51)
     print(perso2)
 
 if __name__ == "__main__":

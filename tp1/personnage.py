@@ -18,7 +18,7 @@ class Personnage:
         self._nom = nom
         self._x = x
         self._y = y
-
+        # Les champs ci-dessous sont pour l'instant inutilisés
         self._stats = ""
         self._action = "Naissance"
     
