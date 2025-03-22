@@ -58,4 +58,5 @@ def test_martyr():
     perso2 = Guerrier(100, "2", 1, 0)
     perso1.attaquer(perso2)
     assert perso1.pv < 100 and perso2.pv < 100
+
     

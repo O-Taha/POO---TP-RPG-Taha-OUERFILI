@@ -36,7 +36,7 @@ class Personnage:
         self.__pv += pv
     
     def se_reposer(self):
-        pass
+        return self.ajouter_pv(random.randint(5, 10))
 
     def __str__(self) -> str:
         return f"\nNom: {self.__nom}\n\tClasse: {type(self)}\n\tAction: {self.__action}\n\t\t| PV: {self.__pv}\n\t\t| Position: ({self.__x}, {self.__y})"
