@@ -61,6 +61,11 @@ def main():
         perso1.attaquer(perso2)
         print(perso1) # On s'assure visuellement que la position a changé aléatoirement
         print(perso2) 
-
+    perso1 = Martyr(100, "1")
+    print(perso1)
+    perso2 = Guerrier(100, "2", 1, 0)
+    perso1.attaquer(perso2)
+    print(perso1)
+    print(perso2)
 if __name__ == "__main__":
     main()

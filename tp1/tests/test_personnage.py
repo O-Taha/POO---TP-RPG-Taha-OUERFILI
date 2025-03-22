@@ -53,3 +53,9 @@ def test_attaque_distance():
     assert Personnage.distance(perso1, perso2) > 10
     assert perso2.pv == inchange
 
+def test_martyr():
+    perso1 = Martyr(100, "1")
+    perso2 = Guerrier(100, "2", 1, 0)
+    perso1.attaquer(perso2)
+    assert perso1.pv < 100 and perso2.pv < 100
+    
