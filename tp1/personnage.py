@@ -76,11 +76,11 @@ class Guerrier(Personnage, IAttaquer):
 
         # Obligation d'une distance non-nulle
         if (Personnage.distance(self, other) == 0):  
-            other.bouger(1,0)
+            other.bouger(1,1)
         dist = Personnage.distance(self, other)
 
         if (dist < 10):
-            return other.ajouter_pv(-(self._atk)//int(dist))
+            return other.ajouter_pv(-(self._atk)//int(dist+1))
             # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
             # attaque inversement proportionnelle
                 # * 10 pour augmenter les dégats
@@ -142,12 +142,12 @@ class Martyr(Guerrier):
         other.bouger(Personnage.rand(-1, 1),Personnage.rand(-1, 1))
 
         # Obligation d'une distance non-nulle
-        if (Personnage.distance(self, other) == 0):  
+        if (Personnage.distance(self, other) == 0):
             other.bouger(1,1)
         dist = Personnage.distance(self, other)
 
         if (dist < 10):
-            dommages = -(self._atk)//int(dist)
+            dommages = -(self._atk)//int(dist+1)
             self.ajouter_pv(dommages//10)
             return other.ajouter_pv(dommages)
             # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
