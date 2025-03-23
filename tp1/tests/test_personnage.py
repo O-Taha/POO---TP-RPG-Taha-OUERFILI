@@ -21,8 +21,8 @@ def test_attaquer():
     assert victime.pv <= 10
 
 def test_soigner():
-    victime = Soigneur(0, "Mamie", 10)
-    docteur = Soigneur(10, "Médecin", None, None, 10)
+    victime = Soigneur(0, "Mamie")
+    docteur = Soigneur(10, "Médecin", 0, 0, 10)
     docteur.soigner(victime)
     assert victime.pv == 10
 
@@ -62,4 +62,11 @@ def test_martyr():
     perso1.attaquer(perso2)
     assert perso1.pv < 100 and perso2.pv < 100
 
-    
+def test_soin_distance():
+    perso1 = Soigneur(100, "1", 20, 0, 10)
+    perso2 = Guerrier(10, "2", 1, 0)
+    perso1.soigner(perso2)
+    assert perso2.pv == 10
+    perso1.bouger(-20,0)
+    perso1.soigner(perso2)
+    assert perso2.pv >= 10

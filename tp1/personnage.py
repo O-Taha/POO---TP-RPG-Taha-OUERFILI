@@ -99,7 +99,15 @@ class Soigneur(Personnage, ISoigner):
         #self._action = ""
 
     def soigner(self, other: Personnage):
-        other.ajouter_pv(self._soin)
+        # Calcul d'une distance aléatoire
+        self.bouger(Personnage.rand(-1, 1),Personnage.rand(-1, 1))
+        other.bouger(Personnage.rand(-1, 1),Personnage.rand(-1, 1))
+
+        dist = Personnage.distance(self, other)
+
+        if (dist < 10):
+            return other.ajouter_pv(self._soin)
+        print("Soin échoué...")
 
     def __str__(self) -> str:
         return Personnage.__str__(self) + self._stats
