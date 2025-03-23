@@ -1,5 +1,5 @@
 import random
-from perso import *
+from tp1.personnage import *
 
 def all_subclasses(cls):
     return set(cls.__subclasses__()).union(
@@ -24,8 +24,10 @@ if __name__ == '__main__':
         print("\n\n#######    AVANT ACTION   ########")
         print(p1)
         print(p2)
-        if hasattr(p1, "combattre"):
-            p1.combattre(p2)
+        """if hasattr(p1, "combattre"):
+            p1.combattre(p2)"""
+        if hasattr(p1, "attaquer"):
+            p1.attaquer(p2)
         else:
             p1.soigner(p2)
         print("#######    APRES ACTION   ########")

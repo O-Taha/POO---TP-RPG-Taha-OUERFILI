@@ -13,7 +13,7 @@ class Personnage:
     def distance(cls, perso1, perso2) -> float:
         return math.sqrt(((perso1._x)-(perso2._x))**2 + ((perso1._y)-(perso2._y))**2)
     
-    def __init__(self, pv: int, nom: str, x: float = 0.0, y: float = 0.0):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0):
         self._pv = pv
         self._nom = nom
         self._x = x
@@ -64,7 +64,7 @@ class ISoigner():
 ##############
 
 class Guerrier(Personnage, IAttaquer):
-    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, atk = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, atk = Personnage.rand(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self._atk = atk
         self._stats = f"\n\t\t| Points d'attaque: {self._atk}"
@@ -92,7 +92,7 @@ class Guerrier(Personnage, IAttaquer):
 ###################################################################################
 
 class Soigneur(Personnage, ISoigner):
-    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, soin = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, soin = Personnage.rand(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self._soin = soin
         self._stats = f"\n\t\t| Points de soin: {self._soin}"
@@ -115,7 +115,7 @@ class Soigneur(Personnage, ISoigner):
 ###################################################################################
 
 class Paladin(Personnage, IAttaquer, ISoigner):
-    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, atk: int = Personnage.rand(20, 80), soin: Optional[int] = None):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, atk: int = Personnage.rand(20, 80), soin: Optional[int] = None):
         Personnage.__init__(self, pv, nom, x, y)
         self._atk = atk
         self._soin = 100 - atk
@@ -133,7 +133,7 @@ class Paladin(Personnage, IAttaquer, ISoigner):
 ###################################################################################
 
 class Martyr(Guerrier):
-    def __init__(self, pv: int, nom: str, x: float = 0, y: float = 0, atk = Personnage.rand(30, 60)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, atk = Personnage.rand(30, 60)):
         Guerrier.__init__(self, pv, nom, x, y, atk)
 
     def attaquer(self, other: Personnage):
@@ -143,7 +143,7 @@ class Martyr(Guerrier):
 
         # Obligation d'une distance non-nulle
         if (Personnage.distance(self, other) == 0):  
-            other.bouger(1,0)
+            other.bouger(1,1)
         dist = Personnage.distance(self, other)
 
         if (dist < 10):
