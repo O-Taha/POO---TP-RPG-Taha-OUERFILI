@@ -63,13 +63,30 @@ def main():
         print(perso1) # On s'assure visuellement que la position a changé aléatoirement
         print(perso2) 
     """
+    # Mémo signature : (pv, nom, x, y, atk, soin)
 
-    perso1 = Paladin(100, "1")
-    print(perso1)
-    perso2 = Paladin(100, "1")
-    print(perso2)
-    perso2 = Paladin(100, "1", 0, 0, 51)
-    print(perso2)
 
+
+    ############
+    #Question 5#
+    ############
+    # Modifier votre programme pour que l’ensemble des personnages intervenant dans votre jeu soit
+    # dynamique en utilisant la collection appropriée. Tester votre code avec pytest.
+
+    Simon = Paladin(100, "Simon")
+    Sullayman = Paladin(100, "Sullayman")
+    Nadir = Guerrier(100, "Nadir")
+    Taha = Soigneur(100, "Taha")
+
+    Vinh = Guerrier()
+
+    Potos = Equipe(Simon)
+    print(Potos)
+    Potos.ajouter(Sullayman, Nadir, Taha)
+    print(Potos)
+    Potos.retirer(Vinh)
+    print(Potos)
+    
+    
 if __name__ == "__main__":
     main()

@@ -47,6 +47,48 @@ class Personnage:
     def __str__(self) -> str:
         return f"\nNom: {self._nom}\n\tClasse: {type(self)}\n\tAction: {self._action}\n\t\t| PV: {self._pv}\n\t\t| Position: ({self._x}, {self._y})"
 
+
+class Equipe:
+    
+    nb: int = 0
+
+    def __init__(self, *args: tuple[Personnage]):
+        self._membres = list()
+        Equipe.nb += 1
+        self.nom = f"Equipe {Equipe.nb}"
+
+        for p in args:
+            self._membres.append(p)
+        self._taille = len(self._membres)
+
+    @property
+    def membres(self):
+        return self._membres
+    
+    @property
+    def taille(self):
+        return self._taille
+    
+    def __str__(self) -> str:
+        listeMembres: str = f"_________________\n|\t{self.nom}\t|\n__ Taille : {self._taille} __\n\n=========================================="
+        for p in self._membres:
+            listeMembres += Personnage.__str__(p)
+        listeMembres += "\n==========================================\n"
+        return listeMembres
+    
+    def ajouter(self, *args: tuple[Personnage]):
+        self._membres.extend(args)
+        self._taille = len(self._membres)
+
+    def retirer(self, *args: tuple[Personnage]):
+        for p in args:
+            try:
+                self._membres.remove(p)
+            except:
+                print("Rien à retirer...")
+        self._taille = len(self._membres)
+    
+
 #################################
 #Classes abstraites & Interfaces#
 #################################
@@ -64,7 +106,7 @@ class ISoigner():
 ##############
 
 class Guerrier(Personnage, IAttaquer):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, atk = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, atk = Personnage.rand(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self._atk = atk
         self._stats = f"\n\t\t| Points d'attaque: {self._atk}"
@@ -92,7 +134,7 @@ class Guerrier(Personnage, IAttaquer):
 ###################################################################################
 
 class Soigneur(Personnage, ISoigner):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, soin = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, soin = Personnage.rand(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self._soin = soin
         self._stats = f"\n\t\t| Points de soin: {self._soin}"
@@ -115,7 +157,7 @@ class Soigneur(Personnage, ISoigner):
 ###################################################################################
 
 class Paladin(Personnage, IAttaquer, ISoigner):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, atk: int = Personnage.rand(20, 80), soin: Optional[int] = None):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, atk: int = Personnage.rand(20, 80), soin: Optional[int] = None):
         Personnage.__init__(self, pv, nom, x, y)
         self._atk = atk
         self._soin = 100 - atk
@@ -133,7 +175,7 @@ class Paladin(Personnage, IAttaquer, ISoigner):
 ###################################################################################
 
 class Martyr(Guerrier):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0, y: float = 0, atk = Personnage.rand(30, 60)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, atk = Personnage.rand(30, 60)):
         Guerrier.__init__(self, pv, nom, x, y, atk)
 
     def attaquer(self, other: Personnage):

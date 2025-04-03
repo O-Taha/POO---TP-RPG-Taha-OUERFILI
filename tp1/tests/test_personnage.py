@@ -70,3 +70,16 @@ def test_soin_distance():
     perso1.bouger(-20,0)
     perso1.soigner(perso2)
     assert perso2.pv >= 10
+
+def test_equipe():
+    Simon = Paladin(100, "Simon")
+    Sullayman = Paladin(100, "Sullayman")
+    Nadir = Guerrier(100, "Nadir")
+    Taha = Soigneur(100, "Taha")
+
+    Potos = Equipe(Simon)
+    assert Potos.membres[0] == Simon
+    Potos.ajouter(Sullayman, Nadir, Taha)
+    assert Potos.taille == 4
+    Potos.retirer(Taha)
+    assert Potos.taille == 3
