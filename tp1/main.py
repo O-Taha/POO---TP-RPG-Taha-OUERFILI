@@ -73,7 +73,7 @@ def main():
     # Modifier votre programme pour que l’ensemble des personnages intervenant dans votre jeu soit
     # dynamique en utilisant la collection appropriée. Tester votre code avec pytest.
 
-    Simon = Paladin(100, "Simon")
+    """Simon = Paladin(100, "Simon")
     Sullayman = Paladin(100, "Sullayman")
     Nadir = Guerrier(100, "Nadir")
     Taha = Soigneur(100, "Taha")
@@ -85,8 +85,59 @@ def main():
     Potos.ajouter(Sullayman, Nadir, Taha)
     print(Potos)
     Potos.retirer(Vinh)
+    print(Potos)"""
+    
+    ############
+    #Question 6#
+    ############
+    # Trier l’ensemble des personnages selon différents critères :
+    #     — le nombre de points de vie restant,
+    #     — le nombre de points d’attaque ou de soin restant,
+    #     — le type de personnage (soigneur ou guerier) et les points correspondants.
+    # Tester votre code avec pytest.
+    """Simon = Paladin(10, "Simon", 0.0, 0.0, 50)
+    Sullayman = Paladin(20, "Sullayman", 0.0, 0.0, 20)
+    Nadir = Guerrier(30, "Nadir")
+    Taha = Soigneur(40, "Taha")
+    Leo = Soigneur(40, "Leo", 0.0, 0.0)
+    Bob = Martyr(40, "Bob")
+
+    Potos = Equipe(Simon, Taha, Bob, Sullayman, Nadir)
     print(Potos)
+    Potos.trier("classe")
+    print(Potos)"""
+
+    ############
+    #Question 7#
+    ############
+    # Rajouter à votre code de quoi permettre de rajouter à la volée lors de la création des personnages
+    # leur action en utilisant par exemple les fonctions lambda. Tester votre code avec pytest.
+    p1 = Guerrier(1, "1")
+    p1.ajouter_action(lambda name: "Bonjour " + name)
+    print(p1._action("Hector"))
+    p2 = Guerrier(1, "1")
+    p1.ajouter_action(lambda obj, val: obj.ajouter_pv(val))
+    p1._action(p2, 10)
+    print(p2)
     
-    
+    ############
+    #Question 8#
+    ############
+    # Ajouter ce qu’il faut pour traiter les exceptions. Tester votre code avec pytest.
+    """
+    def creerTaha(pv: int):
+        pv_input = pv # Pour ne pas modifier le paramètre
+        while (True):
+            try:
+                Taha = Soigneur(pv_input, 'Taha')
+                break
+            except OutOfRangePV as OOR:
+                print(OOR)
+                pv_input = int(input("Entrez une nouvelle valeur de PV:\n"))
+        return Taha
+
+    clone = creerTaha(-10)
+    print(clone)"""
+
 if __name__ == "__main__":
     main()

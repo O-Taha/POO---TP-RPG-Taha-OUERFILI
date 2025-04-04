@@ -4,6 +4,8 @@ from typing import Optional
 
 class Personnage:
     
+    nb: int = 0
+
     @classmethod
     def rand(cls, a: int, b: int):
         random.seed()
@@ -13,14 +15,26 @@ class Personnage:
     def distance(cls, perso1, perso2) -> float:
         return math.sqrt(((perso1._x)-(perso2._x))**2 + ((perso1._y)-(perso2._y))**2)
     
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0):
-        self._pv = pv
-        self._nom = nom
-        self._x = x
-        self._y = y
-        # Les champs ci-dessous sont pour l'instant inutilisés
-        self._stats = ""
-        self._action = "Naissance"
+    @classmethod
+    def clamp(cls, n, mini, maxi): # https://stackoverflow.com/questions/4092528/how-can-i-clamp-clip-restrict-a-number-to-some-range
+        return max(mini, min(n, maxi))
+    
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0):
+        if (pv > 100) or (pv < 0):
+            raise OutOfRangePV()
+        else:
+            self._pv = int(pv)
+        Personnage.nb += 1
+        
+        if nom is None:
+            self._nom = f"Perso {Personnage.nb}"
+        else:
+            self._nom = str(nom)
+        self._x = float(x)
+        self._y = float(y)
+        self._stats = "" # Initialisé ici pour être hérité des sous-classes
+        # Le champs ci-dessous sont pour l'instant inutilisés
+        self._action = None 
     
     def bouger(self, dx: float, dy: float):
         self._x += dx
@@ -29,6 +43,12 @@ class Personnage:
     @property
     def pv(self):
         return self._pv
+
+    @pv.setter
+    def pv(self, val):
+        self._pv = val
+        if (self._pv > 100) or (self._pv < 0):
+            raise OutOfRangePV()
 
     @property
     def x(self):
@@ -39,18 +59,46 @@ class Personnage:
         return self._y
     
     def ajouter_pv(self, pv: int):
-        self._pv += pv
+        try:
+            self.pv += int(pv)
+        except OutOfRangePV as OOR:
+            print(OOR)
+            raise OutOfRangePV()
+        finally:
+            final_pv = Personnage.clamp(self.pv, 0, 100)
+            print(f"{final_pv=}\n")
+            self.pv = final_pv
     
     def se_reposer(self):
         return self.ajouter_pv(Personnage.rand(5, 10))
+
+    def ajouter_action(self, custom_func):
+        self._action = custom_func
 
     def __str__(self) -> str:
         return f"\nNom: {self._nom}\n\tClasse: {type(self)}\n\tAction: {self._action}\n\t\t| PV: {self._pv}\n\t\t| Position: ({self._x}, {self._y})"
 
 
 class Equipe:
-    
-    nb: int = 0
+
+    @classmethod
+    def index_tri_classe(self, p: Personnage):
+        index = 0
+        if hasattr(p, "_atk"):
+            index += 1000
+            if hasattr(p, "_soin"): # is Paladin
+                index += 300
+            if p.__class__ is Guerrier:
+                index += 200
+            if p.__class__ is Martyr:
+                index += 100
+            index += p._atk # Pour trier en fonction des points
+        else: # is Soigneur
+            index += getattr(p, "_soin", 0)
+            index += p._soin # Pour trier en fonction des points
+        return index
+
+    nb: int = 0 # Nombre d'instances pour nommer l'équipe
 
     def __init__(self, *args: tuple[Personnage]):
         self._membres = list()
@@ -71,8 +119,12 @@ class Equipe:
     
     def __str__(self) -> str:
         listeMembres: str = f"_________________\n|\t{self.nom}\t|\n__ Taille : {self._taille} __\n\n=========================================="
+        
         for p in self._membres:
-            listeMembres += Personnage.__str__(p)
+            listeMembres += type(p).__str__(p)
+            # Appeler la méthode str de Personnage n'affiche 
+            # pas les stats supplémentaires !
+
         listeMembres += "\n==========================================\n"
         return listeMembres
     
@@ -88,6 +140,30 @@ class Equipe:
                 print("Rien à retirer...")
         self._taille = len(self._membres)
     
+    def trier(self, m: str):
+        mode = m.casefold()
+
+        if "pv" in mode:
+            print("Trié par PV")
+            self._membres.sort(key = lambda perso: perso._pv)
+
+        elif ("points"in mode) or ("stats" in mode):
+            print("Trié par stats")
+            self._membres.sort(key = lambda perso: getattr(perso, "_atk", getattr(perso, "_soin", 0)))
+            # Malheureusement impossible de faire elsif avec une lambda fonction...
+            # (Utiliser une vraie fonction ?)
+
+        elif ("type" in mode) or ("classe" in mode):
+            print("Trié par classe")
+            self._membres.sort(key = Equipe.index_tri_classe, reverse = True)
+            # Tri dans l'ordre : Paladin Guerrier Martyr Soigneur
+            # Si le perso possède atk : +10 pt
+                # Si il possède soin (paladin) : +3
+                # Si il est guerrier   : +2 pt
+                # Si il est martyr    : +1 pt
+            # => Reverse l'ordre
+            # Sinon, (Soigneur) : +1pt
+
 
 #################################
 #Classes abstraites & Interfaces#
@@ -106,7 +182,7 @@ class ISoigner():
 ##############
 
 class Guerrier(Personnage, IAttaquer):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, atk = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, atk = Personnage.rand(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self._atk = atk
         self._stats = f"\n\t\t| Points d'attaque: {self._atk}"
@@ -122,10 +198,14 @@ class Guerrier(Personnage, IAttaquer):
         dist = Personnage.distance(self, other)
 
         if (dist < 10):
-            return other.ajouter_pv(-(self._atk)//int(dist+1))
-            # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
-            # attaque inversement proportionnelle
-                # * 10 pour augmenter les dégats
+            try: 
+                other.ajouter_pv(-(self._atk)//int(dist+1))
+                # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
+                # attaque inversement proportionnelle
+                    # * 10 pour augmenter les dégats
+            except OutOfRangePV:
+                print("Le personnage est mort...\n")
+                return
         print("Attaque échouée...")
 
     def __str__(self) -> str:
@@ -134,7 +214,7 @@ class Guerrier(Personnage, IAttaquer):
 ###################################################################################
 
 class Soigneur(Personnage, ISoigner):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, soin = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, soin = Personnage.rand(10, 40)):
         Personnage.__init__(self, pv, nom, x, y)
         self._soin = soin
         self._stats = f"\n\t\t| Points de soin: {self._soin}"
@@ -148,7 +228,11 @@ class Soigneur(Personnage, ISoigner):
         dist = Personnage.distance(self, other)
 
         if (dist < 10):
-            return other.ajouter_pv(self._soin)
+            try: 
+                other.ajouter_pv(self._soin)
+            except OutOfRangePV:
+                print("Le personnage est gonflé à bloc !\n")
+                return
         print("Soin échoué...")
 
     def __str__(self) -> str:
@@ -157,17 +241,23 @@ class Soigneur(Personnage, ISoigner):
 ###################################################################################
 
 class Paladin(Personnage, IAttaquer, ISoigner):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, atk: int = Personnage.rand(20, 80), soin: Optional[int] = None):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, atk: int = Personnage.rand(20, 80), soin: Optional[int] = None):
         Personnage.__init__(self, pv, nom, x, y)
         self._atk = atk
         self._soin = 100 - atk
         self._stats = f"\n\t\t| Points d'attaque: {self._atk}\n\t\t| Points de soin: {self._soin}"
 
-    def attaquer(self, other: Personnage):
-        other.ajouter_pv(-(self._atk))
-    
-    def soigner(self, other: Personnage):
-        other.ajouter_pv(self._soin)
+    def attaquer(self, other: Personnage):  
+        try: 
+            other.ajouter_pv(-(self._atk))
+        except OutOfRangePV:
+            print("Le personnage est mort...\n")
+
+    def soigner(self, other: Personnage): 
+        try: 
+            other.ajouter_pv(self._soin)
+        except OutOfRangePV:
+            print("Le personnage est gonflé à bloc !\n")
     
     def __str__(self) -> str:
         return Personnage.__str__(self) + self._stats
@@ -175,7 +265,7 @@ class Paladin(Personnage, IAttaquer, ISoigner):
 ###################################################################################
 
 class Martyr(Guerrier):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = str(random.randint(0, 100)), x: float = 0.0, y: float = 0.0, atk = Personnage.rand(30, 60)):
+    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, atk = Personnage.rand(30, 60)):
         Guerrier.__init__(self, pv, nom, x, y, atk)
 
     def attaquer(self, other: Personnage):
@@ -190,12 +280,29 @@ class Martyr(Guerrier):
 
         if (dist < 10):
             dommages = -(self._atk)//int(dist+1)
-            self.ajouter_pv(dommages//10)
-            return other.ajouter_pv(dommages)
-            # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
-            # attaque inversement proportionnelle
-                # * 10 pour augmenter les dégats
+            try: 
+                self.ajouter_pv(dommages//10)
+                # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
+                # attaque inversement proportionnelle
+                    # * 10 pour augmenter les dégats
+            except OutOfRangePV:
+                print("Le personnage est mort...\n")
+            else:
+                try: 
+                    other.ajouter_pv(dommages)
+                except OutOfRangePV:
+                    print("Le personnage est mort...\n")
+            finally:
+                return
         print("Attaque échouée...")
 
     def __str__(self) -> str:
         return Personnage.__str__(self) + self._stats
+
+###########################
+#Exceptions personnalisées#
+###########################
+
+class OutOfRangePV(Exception):
+    def __init__(self):
+        Exception.__init__(self, "\nLes points de vie sortent du range [0; 100] !\n")
