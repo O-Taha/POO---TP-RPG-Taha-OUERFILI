@@ -81,6 +81,8 @@ class Personnage:
 
 class Equipe:
 
+    nb: int = 0 # Nombre d'instances pour nommer l'équipe
+    
     @classmethod
     def index_tri_classe(self, p: Personnage):
         index = 0
@@ -97,8 +99,6 @@ class Equipe:
             index += getattr(p, "_soin", 0)
             index += p._soin # Pour trier en fonction des points
         return index
-
-    nb: int = 0 # Nombre d'instances pour nommer l'équipe
 
     def __init__(self, *args: tuple[Personnage]):
         self._membres = list()
