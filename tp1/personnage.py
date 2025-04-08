@@ -58,6 +58,10 @@ class Personnage:
     def y(self):
         return self._y
     
+    @property
+    def nom(self):
+        return self._nom
+    
     def ajouter_pv(self, pv: int):
         try:
             self.pv += int(pv)
@@ -76,7 +80,7 @@ class Personnage:
         self._action = custom_func
 
     def __str__(self) -> str:
-        return f"\nNom: {self._nom}\n\tClasse: {type(self)}\n\tAction: {self._action}\n\t\t| PV: {self._pv}\n\t\t| Position: ({self._x}, {self._y})"
+        return f"\nNom: {self._nom}\n\tClasse: {type(self)}\n\t\t| PV: {self._pv}\n\t\t| Position: ({self._x}, {self._y})"
 
 
 class Equipe:
