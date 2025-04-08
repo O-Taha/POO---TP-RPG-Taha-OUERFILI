@@ -187,18 +187,18 @@ class ISoigner():
 
 class Guerrier(Personnage, IAttaquer):
 
-    noms = [ #TypeError: 'set' object is not subscriptable : On utilise donc une liste
+    noms = [
         "Bertram, le Patriote",
         "Ham, Chevalier de la Forêt",
         "Galeren, l'Honorable",
         "Margre, Chevalier de l'Aube",
         "Bartlet, le Gardien",
-        "Raoulin, Chevalier du Sud"
+        "Raoulin, Chevalier du Sud",
         "Raimond, le Timide",
-        "Raullin, l'Incassable"
-        "Guilhem, Chevalier de l'Est"
-        "Nicol, le Résilient"
-        "Andreu, le Puissant"
+        "Raullin, l'Incassable",
+        "Guilhem, Chevalier de l'Est",
+        "Nicol, le Résilient",
+        "Andreu, le Puissant",
         "Thoumassin, l'Égoïste"
     ]
 
