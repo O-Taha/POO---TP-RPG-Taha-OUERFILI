@@ -186,8 +186,32 @@ class ISoigner():
 ##############
 
 class Guerrier(Personnage, IAttaquer):
+
+    noms = [ #TypeError: 'set' object is not subscriptable : On utilise donc une liste
+        "Bertram, le Patriote",
+        "Ham, Chevalier de la Forêt",
+        "Galeren, l'Honorable",
+        "Margre, Chevalier de l'Aube",
+        "Bartlet, le Gardien",
+        "Raoulin, Chevalier du Sud"
+        "Raimond, le Timide",
+        "Raullin, l'Incassable"
+        "Guilhem, Chevalier de l'Est"
+        "Nicol, le Résilient"
+        "Andreu, le Puissant"
+        "Thoumassin, l'Égoïste"
+    ]
+
     def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, atk: Optional[int] = None):
-        Personnage.__init__(self, pv, nom, x, y)
+        
+        if nom is None:
+            nom_rand = random.choice(Guerrier.noms)
+            Guerrier.noms.remove(nom_rand)
+            self._nom = nom_rand
+        else:
+            self._nom = nom
+
+        Personnage.__init__(self, pv, self._nom, x, y)
         if atk is None:
             self._atk = Personnage.rand(10, 40)
         else:
@@ -221,8 +245,31 @@ class Guerrier(Personnage, IAttaquer):
 ###################################################################################
 
 class Soigneur(Personnage, ISoigner):
+
+    noms = [
+        "Usiu",
+        "Liel",
+        "Ithuriel",
+        "Arariel",
+        "Oriphiel",
+        "Arael",
+        "Seraph",
+        "Omniel",
+        "Mydaiel",
+        "Felice"
+    ]
+
     def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, soin: Optional[int] = None):
-        Personnage.__init__(self, pv, nom, x, y)
+        
+        if nom is None:
+            nom_rand = random.choice(Soigneur.noms)
+            Soigneur.noms.remove(nom_rand)
+            self._nom = nom_rand
+        else:
+            self._nom = nom
+        
+        Personnage.__init__(self, pv, self._nom, x, y)
+        
         if soin is None:
             self._soin = Personnage.rand(10, 40)
         else:
@@ -250,8 +297,29 @@ class Soigneur(Personnage, ISoigner):
 ###################################################################################
 
 class Paladin(Personnage, IAttaquer, ISoigner):
+    
+    noms = [
+        "Garnet, le Démon",
+        "Maucolyn, le Conquérant",
+        "Renfred, le Colosse",
+        "Jacke, le Conservateur",
+        "Reynfrey, le Titan",
+        "Arnott, le Colosse",
+        "Hermannus, Chevalier des Montagnes",
+        "Umphrey, Tueuer de Dragons",
+        "Warnerus, le Boucher"
+    ]
+
     def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, atk: Optional[int] = None, soin: Optional[int] = None):
-        Personnage.__init__(self, pv, nom, x, y)
+        
+        if nom is None:
+            nom_rand = random.choice(Paladin.noms)
+            Paladin.noms.remove(nom_rand)
+            self._nom = nom_rand
+        else:
+            self._nom = nom
+
+        Personnage.__init__(self, pv, self._nom, x, y)
         if atk is None:
             self._atk = Personnage.rand(20, 80)
         else:
@@ -277,8 +345,29 @@ class Paladin(Personnage, IAttaquer, ISoigner):
 ###################################################################################
 
 class Martyr(Guerrier):
+
+    noms = [
+        "Reecs",
+        "Bus",
+        "Crirk",
+        "Vosz",
+        "Oird",
+        "Uirx",
+        "Sryc",
+        "Olb",
+        "Dots"
+    ]
+
     def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, atk: Optional[int] = None):
-        Guerrier.__init__(self, pv, nom, x, y, atk)
+        
+        if nom is None:
+            nom_rand = random.choice(Martyr.noms)
+            Martyr.noms.remove(nom_rand)
+            self._nom = nom_rand
+        else:
+            self._nom = nom
+        
+        Guerrier.__init__(self, pv, self._nom, x, y, atk)
 
     def attaquer(self, other: Personnage):
         # Calcul d'une distance aléatoire
