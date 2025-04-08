@@ -19,11 +19,12 @@ class Personnage:
     def clamp(cls, n, mini, maxi): # https://stackoverflow.com/questions/4092528/how-can-i-clamp-clip-restrict-a-number-to-some-range
         return max(mini, min(n, maxi))
     
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0):
+    def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0):
         if (pv > 100) or (pv < 0):
             raise OutOfRangePV()
         else:
             self._pv = int(pv)
+        
         Personnage.nb += 1
         
         if nom is None:
@@ -33,7 +34,6 @@ class Personnage:
         self._x = float(x)
         self._y = float(y)
         self._stats = "" # Initialisé ici pour être hérité des sous-classes
-        # Le champs ci-dessous sont pour l'instant inutilisés
         self._action = None 
     
     def bouger(self, dx: float, dy: float):
@@ -186,9 +186,12 @@ class ISoigner():
 ##############
 
 class Guerrier(Personnage, IAttaquer):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, atk = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, atk: Optional[int] = None):
         Personnage.__init__(self, pv, nom, x, y)
-        self._atk = atk
+        if atk is None:
+            self._atk = Personnage.rand(10, 40)
+        else:
+            self._atk = atk
         self._stats = f"\n\t\t| Points d'attaque: {self._atk}"
 
     def attaquer(self, other: Personnage):
@@ -218,11 +221,13 @@ class Guerrier(Personnage, IAttaquer):
 ###################################################################################
 
 class Soigneur(Personnage, ISoigner):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, soin = Personnage.rand(10, 40)):
+    def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, soin: Optional[int] = None):
         Personnage.__init__(self, pv, nom, x, y)
-        self._soin = soin
+        if soin is None:
+            self._soin = Personnage.rand(10, 40)
+        else:
+            self._soin = soin
         self._stats = f"\n\t\t| Points de soin: {self._soin}"
-        #self._action = ""
 
     def soigner(self, other: Personnage):
         # Calcul d'une distance aléatoire
@@ -245,10 +250,13 @@ class Soigneur(Personnage, ISoigner):
 ###################################################################################
 
 class Paladin(Personnage, IAttaquer, ISoigner):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, atk: int = Personnage.rand(20, 80), soin: Optional[int] = None):
+    def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, atk: Optional[int] = None, soin: Optional[int] = None):
         Personnage.__init__(self, pv, nom, x, y)
-        self._atk = atk
-        self._soin = 100 - atk
+        if atk is None:
+            self._atk = Personnage.rand(20, 80)
+        else:
+            self._atk = atk      
+        self._soin = 100 - self._atk
         self._stats = f"\n\t\t| Points d'attaque: {self._atk}\n\t\t| Points de soin: {self._soin}"
 
     def attaquer(self, other: Personnage):  
@@ -269,7 +277,7 @@ class Paladin(Personnage, IAttaquer, ISoigner):
 ###################################################################################
 
 class Martyr(Guerrier):
-    def __init__(self, pv: int = random.randint(10, 100), nom: str = None, x: float = 0.0, y: float = 0.0, atk = Personnage.rand(30, 60)):
+    def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0, atk: Optional[int] = None):
         Guerrier.__init__(self, pv, nom, x, y, atk)
 
     def attaquer(self, other: Personnage):

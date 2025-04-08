@@ -63,7 +63,7 @@ def main():
         print(perso1) # On s'assure visuellement que la position a changé aléatoirement
         print(perso2) 
     """
-    # Mémo signature : (pv, nom, x, y, atk, soin)
+    # Memo signature : (pv, nom, x, y, atk, soin)
 
 
 
