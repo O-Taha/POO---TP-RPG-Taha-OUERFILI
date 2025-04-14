@@ -2,6 +2,7 @@ import random
 from tp1.personnage import *
 from main_tp2 import *
 import tkinter as tk
+from tkinter import messagebox
 
 class Application(tk.Tk):
 	
@@ -13,12 +14,17 @@ class Application(tk.Tk):
 			if p.nom == nom:
 				return p
 		print("Le personnage n'existe pas")
-		raise IndexError
 	
 	def __init__(self):
 		tk.Tk.__init__(self)
+		self.attributes('-topmost',True)
 		self.initialiser_equipes()
 		self.initialiser_fenetre()
+		self.geometry("1070x400+100+100") 
+		self.update()
+		self.mode_soin = False
+		self.duo_soin = list()
+		print(self.winfo_geometry())
 
 	def initialiser_equipes(self):
 		self.equipe1 = Equipe()
@@ -31,74 +37,170 @@ class Application(tk.Tk):
 			self.equipe1.ajouter(cls())
 			self.equipe2.ajouter(cls())
 
-	def majSelect(self, event):
-		listbox = event.widget
-		print(listbox)
-		nom_perso = listbox.get(listbox.curselection())
-		if listbox is self.listbox1:
-			self.perso_select1.set(f"{Application.obtenir_personnage(self.equipe1, nom_perso)}")
-		else:
-			self.perso_select2.set(f"{Application.obtenir_personnage(self.equipe2, nom_perso)}")
+	def majSelect(self, event = None): 	# maj = mise à jour
+		if event is None:	# Cas où on appelle depuis la méthode d'un bouton (attaque(), soigne())
+			if self.listbox1.size() != 0: 
+				try:			# 2 clauses try au lieu d'une pour passer au 1er élément (par défaut) 
+								# uniquement au sein de la listbox ayant subit une suppression
+								# Pas les deux en même temps
+					self.perso_label1.set(f"{Application.obtenir_personnage(self.equipe1, self.listbox1.get(self.listbox1.curselection()))}")
+				except:
+						self.perso_label1.set(f"{Application.obtenir_personnage(self.equipe1, self.listbox1.get(0))}")
+			if self.listbox2.size() != 0: 
+				try:
+					self.perso_label2.set(f"{Application.obtenir_personnage(self.equipe2, self.listbox2.get(self.listbox2.curselection()))}")
+				except:
+					self.perso_label2.set(f"{Application.obtenir_personnage(self.equipe2, self.listbox2.get(0))}")
+		
+		else:				# Cas où on appelle grâce à <<ListboxSelect>>
+			listbox = event.widget
+			if listbox.size() != 0: 
+				try:
+					nom_perso = listbox.get(listbox.curselection())
+				except:	# Si rien n'est sélectionné, sélectionner le 1er élément par défaut
+					self.listbox1.select_set(0)		
+					nom_perso = listbox.get(listbox.curselection())
 
-	def attaque(self, event): #TODO
-		nom_perso1 = self.listbox1.get(self.listbox1.curselection())
-		nom_perso2 = self.listbox2.get(self.listbox2.curselection())
-		
-		p1 = Application.obtenir_personnage(self.equipe1, nom_perso1)
-		p2 = Application.obtenir_personnage(self.equipe2, nom_perso2)
-		
-		if hasattr(p1, "attaquer"):
-			p1.attaquer(p2)
-		elif hasattr(p2, "attaquer"):
-			p2.attaquer(p1)
+				if listbox is self.listbox1: # Actualisation des labels
+					self.perso_label1.set(f"{Application.obtenir_personnage(self.equipe1, nom_perso)}")
+					
+					if self.mode_soin == True:
+						if len(self.duo_soin) < 2:
+								self.duo_soin.append(Application.obtenir_personnage(self.equipe1, listbox.get(listbox.curselection())))
+						if len(self.duo_soin) == 2: # Pas de else car sinon, on exécute le 1er if,
+													# puis on ne soigne pas immédiatement, même si on a bien les 2 persos
+							self.soigne(None)
+				else:
+					self.perso_label2.set(f"{Application.obtenir_personnage(self.equipe2, nom_perso)}")
+
+					if self.mode_soin == True:
+						if len(self.duo_soin) < 2:
+								self.duo_soin.append(Application.obtenir_personnage(self.equipe2, listbox.get(listbox.curselection())))
+						if len(self.duo_soin) == 2:
+							self.soigne(None)
+
+	def tuer(self, p: Personnage):
+		if p in self.equipe1.membres:
+			self.listbox1.delete(self.listbox1.curselection())
 		else:
-			raise TypeError("Aucun des 2 personnages ne peut attaquer...")
+			self.listbox2.delete(self.listbox2.curselection())
+		del(p)
+
+	def attaque(self, event):
+		try:
+			nom_perso1 = self.listbox1.get(self.listbox1.curselection())
+			nom_perso2 = self.listbox2.get(self.listbox2.curselection())
+		except tk.TclError as e:
+			tk.messagebox.showerror(message = "Veuillez d'abord sélectionner un personnage !")
+		else:
+			p1 = Application.obtenir_personnage(self.equipe1, nom_perso1)
+			p2 = Application.obtenir_personnage(self.equipe2, nom_perso2)
+			if hasattr(p1, "attaquer") and hasattr(p2, "attaquer"):
+				p1.attaquer(p2)
+				p2.attaquer(p1)
+				if p1.pv == 0:
+					self.tuer(p1)
+				if p2.pv == 0:
+					self.tuer(p2)
+			elif hasattr(p1, "attaquer"):
+				if hasattr(p2, "soigner") and p2.pv < 50 and not(random.randint(0, 2)):
+					# 1 chance sur 3
+					p2.soigner(p2)
+				p1.attaquer(p2)
+				if p2.pv == 0:
+					self.tuer(p2)
+			elif hasattr(p2, "attaquer"):
+				if hasattr(p1, "soigner") and p1.pv < 50 and not(random.randint(0, 2)):
+					p1.soigner(p1)
+				p2.attaquer(p1)
+				if p1.pv == 0:
+					self.tuer(p1)
+			else:
+				tk.messagebox.showwarning(message = "Aucun des 2 personnages ne peut attaquer...")
+			print(p1, p2)
+			self.majSelect(None)
+
+	def soigne(self, event):
+		# Comme la sélection multiple apporte trop de problèmes, voici l'algo :
+		# Après avoir cliqué sur soigner, on passe en mode soin : 
+			# self.config(cursor="hand2"), self.mode_soin = True
+		# Si on clique sur 2 personnages, on les met en mémoire
+			# A la fin de majSelect, si mode_soin:
+										# si taille de duo_soin < 2
+											# ajouter sélection à self.duo_soin
+										# sinon
+											# appel à self.soigne
+		# puis même algo que l'attaque mais avec soin
+		self.config(cursor="heart")
+		self.mode_soin = True
+		print(self.duo_soin, len(self.duo_soin))
+		if len(self.duo_soin) < 2:
+			tk.messagebox.showinfo(message = "Sélectionnez le soigneur et le soigné.")
+		else:
+			p1 = self.duo_soin[0]
+			p2 = self.duo_soin[1]
+			# ATTENTION : EVITER LE DOUBLE HEAL SI LE PERSO S'AUTO-SOIGNE
+			if hasattr(p1, "soigner") and hasattr(p2, "soigner") and p1 is not p2:
+				p1.soigner(p2)
+				p2.soigner(p1)
+			elif hasattr(p1, "soigner"):
+				p1.soigner(p2)
+			elif hasattr(p2, "soigner"):
+				p2.soigner(p1)
+			else:
+				tk.messagebox.showwarning(message = "Aucun des 2 personnages ne peut soigner...")
+			print(p1, p2)
+			self.mode_soin = False
+			self.config(cursor="arrow")
+			self.duo_soin.clear()
+			self.majSelect(None)
 	
 	def initialiser_fenetre(self):
-		# Création de la listbox gauche
-		self.listbox1 = tk.Listbox(self, exportselection = False)
-		self.listbox1.grid(row = 0, column = 0)
-		for p in self.equipe1.membres:
-			self.listbox1.insert(1,f"{p.nom}")
+		# Création de la listbox gauche		# Méthode initiale
+											# for p in self.equipe1.membres:
+											# 	self.listbox1.insert(tk.END,f"{p.nom}")
+		self.liste1 = tk.StringVar()
+		self.liste1.set([p.nom for p in self.equipe1.membres])
+		self.listbox1 = tk.Listbox(self, height = 6, font=("Helvetica", 16, "bold"), justify = "center", exportselection = False, listvariable=self.liste1, bd = 5, cursor = "gumby")
+		self.listbox1.grid(row = 0, column = 0, pady = 30)
 
 		# Initialisation du champ gauche
-		self.perso_select1 = tk.StringVar()
-		nom_premier_perso1 = self.listbox1.get(0)
-		self.perso_select1.set(f"{Application.obtenir_personnage(self.equipe1, nom_premier_perso1)}")
-		self.label1 = tk.Label(self, textvariable = self.perso_select1, justify = "left")
-		self.label1.grid(row = 1)
+		self.perso_label1 = tk.StringVar()
+		self.listbox1.select_set(0)
+		self.perso_label1.set(f"{Application.obtenir_personnage(self.equipe1, self.listbox1.get(self.listbox1.curselection()))}")
+		self.label1 = tk.Label(self, width = 45, height = 7, font=("Helvetica", 14), textvariable = self.perso_label1, justify = "left")
+		self.label1.grid(row = 1, pady = 20)
 
 		self.listbox1.bind("<<ListboxSelect>>", self.majSelect)
-		# L'argument event de la fonction lambda a été déduit de : https://stackoverflow.com/questions/7299955/tkinter-binding-a-function-with-arguments-to-a-widget
+		# L'argument event de la fonction a été déduit de : 
+		# https://stackoverflow.com/questions/7299955/tkinter-binding-a-function-with-arguments-to-a-widget
 		
 		########################################
 
 		# Création de la listbox droite
-		self.listbox2 = tk.Listbox(self, exportselection = False)
-		self.listbox2.grid(row = 0, column = 4)
-		for p in self.equipe2.membres:
-			self.listbox2.insert(1,f"{p.nom}")
+		self.liste2 = tk.StringVar()
+		self.liste2.set([p.nom for p in self.equipe2.membres])
+		self.listbox2 = tk.Listbox(self, height = 6, font=("Helvetica", 16, "bold"), justify = "center", exportselection = False, listvariable=self.liste2, bd = 5, cursor = "gumby")
+		self.listbox2.grid(row = 0, column = 4, pady = 30)
 
 		# Initialisation du champ droit
-		self.perso_select2 = tk.StringVar()
-		nom_premier_perso2 = self.listbox2.get(0)
-		self.perso_select2.set(f"{Application.obtenir_personnage(self.equipe2, nom_premier_perso2)}")
-		self.label2 = tk.Label(self, textvariable = self.perso_select2, justify = "left")
-		self.label2.grid(row = 1, column = 4)
+		self.perso_label2 = tk.StringVar()
+		self.listbox2.select_set(0)
+		self.perso_label2.set(f"{Application.obtenir_personnage(self.equipe2, self.listbox2.get(self.listbox2.curselection()))}")
+		self.label2 = tk.Label(self, width = 45, height = 7, font=("Helvetica", 14), textvariable = self.perso_label2, justify = "left")
+		self.label2.grid(row = 1, column = 4, pady = 20)
 
 		self.listbox2.bind("<<ListboxSelect>>", self.majSelect)
-		# L'argument event de la fonction lambda a été déduit de : https://stackoverflow.com/questions/7299955/tkinter-binding-a-function-with-arguments-to-a-widget
 
 		#########################################
 
-		self.buttonAtk 	= tk.Button(self, relief = "groove", text = "Attaquer", bd =1)
+		self.buttonAtk 	= tk.Button(self, relief = "groove", text = "Attaquer", bd =1, cursor = "target")
 		self.buttonAtk.bind("<Button-1>", self.attaque)
-		self.buttonSoin = tk.Button(self, relief = "groove", text = "Soigner", bd =1)
+		self.buttonSoin = tk.Button(self, relief = "groove", text = "Soigner", bd =1, cursor = "heart")
+		self.buttonSoin.bind("<Button-1>", self.soigne)
 
 		self.buttonAtk.grid(row = 0, column = 2)
 		self.buttonSoin.grid(row = 0, column = 3)
-
-
 
 
 if __name__ == "__main__":
