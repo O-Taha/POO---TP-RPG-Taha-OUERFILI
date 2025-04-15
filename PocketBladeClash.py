@@ -24,7 +24,6 @@ class Application(tk.Tk):
 		self.update()
 		self.mode_soin = False
 		self.duo_soin = list()
-		print(self.winfo_geometry())
 
 	def initialiser_equipes(self):
 		self.equipe1 = Equipe()
@@ -96,23 +95,59 @@ class Application(tk.Tk):
 			p1 = Application.obtenir_personnage(self.equipe1, nom_perso1)
 			p2 = Application.obtenir_personnage(self.equipe2, nom_perso2)
 			if hasattr(p1, "attaquer") and hasattr(p2, "attaquer"):
-				p1.attaquer(p2)
-				p2.attaquer(p1)
-				if p1.pv == 0:
-					self.tuer(p1)
+				# Comme les paladin n'échouent jamais dans leur action : on doit faire 2 clauses try/except,
+				# pour ne pas interrompre une potentielle attaque de paladin
+				try:	
+					p1.attaquer(p2)
+				except FailedActionException as f:	
+					tk.messagebox.showinfo(message = f)
+					# Ici, FailedActionException ne sert pas à grand chose
+					# et mène à beaucoup de code dupliqué mais on pourrait
+					# imaginer un handling plus spécifique et varié dans un
+					# jeu plus complexe
+				except DeathException as d:
+					tk.messagebox.showinfo(message = d)
+
+				try:
+					p2.attaquer(p1)
+				except FailedActionException as f:
+					tk.messagebox.showinfo(message = f)
+				except DeathException as d:
+					tk.messagebox.showinfo(message = d)
+
 				if p2.pv == 0:
 					self.tuer(p2)
+				if p1.pv == 0:
+					self.tuer(p1)
 			elif hasattr(p1, "attaquer"):
 				if hasattr(p2, "soigner") and p2.pv < 50 and not(random.randint(0, 2)):
 					# 1 chance sur 3
-					p2.soigner(p2)
-				p1.attaquer(p2)
+					# Pas besoin de FailedActionException : auto-soin donc distance = 0
+					try:
+						p2.soigner(p2)
+					except HealedException:
+						pass
+				try:
+					p1.attaquer(p2)
+				except FailedActionException as f:
+					tk.messagebox.showinfo(message = f)
+				except DeathException as d:
+					tk.messagebox.showinfo(message = d)
 				if p2.pv == 0:
 					self.tuer(p2)
 			elif hasattr(p2, "attaquer"):
 				if hasattr(p1, "soigner") and p1.pv < 50 and not(random.randint(0, 2)):
-					p1.soigner(p1)
-				p2.attaquer(p1)
+					# Pas besoin de FailedActionException : auto-soin donc distance = 0
+					try:
+						p1.soigner(p1)
+					except HealedException:
+						pass
+				try:
+					p2.attaquer(p1)
+				except FailedActionException as f:
+					tk.messagebox.showinfo(message = f)
+				except DeathException as d:
+					tk.messagebox.showinfo(message = d)
 				if p1.pv == 0:
 					self.tuer(p1)
 			else:
@@ -141,12 +176,32 @@ class Application(tk.Tk):
 			p2 = self.duo_soin[1]
 			# ATTENTION : EVITER LE DOUBLE HEAL SI LE PERSO S'AUTO-SOIGNE
 			if hasattr(p1, "soigner") and hasattr(p2, "soigner") and p1 is not p2:
-				p1.soigner(p2)
-				p2.soigner(p1)
+				try:
+					p1.soigner(p2)
+				except FailedActionException as f:
+					tk.messagebox.showinfo(message = f)
+				except HealedException as h:
+					tk.messagebox.showinfo(message = h)
+				try:
+					p2.soigner(p1)
+				except FailedActionException as f:
+					tk.messagebox.showinfo(message = f)
+				except HealedException as h:
+					tk.messagebox.showinfo(message = h)
 			elif hasattr(p1, "soigner"):
-				p1.soigner(p2)
+				try:
+					p1.soigner(p2)
+				except FailedActionException as f:
+					tk.messagebox.showinfo(message = f)
+				except HealedException as h:
+					tk.messagebox.showinfo(message = h)
 			elif hasattr(p2, "soigner"):
-				p2.soigner(p1)
+				try:
+					p2.soigner(p1)
+				except FailedActionException as f:
+					tk.messagebox.showinfo(message = f)
+				except HealedException as h:
+					tk.messagebox.showinfo(message = h)
 			else:
 				tk.messagebox.showwarning(message = "Aucun des 2 personnages ne peut soigner...")
 			print(p1, p2)

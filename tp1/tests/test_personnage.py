@@ -17,13 +17,19 @@ def test_se_reposer():
 def test_attaquer():
     victime = Soigneur(10, "Mamie")
     aggresseur = Guerrier(10, "Voleur", 0, 0, 10)
-    aggresseur.attaquer(victime)
+    try:
+        aggresseur.attaquer(victime)
+    except FailedActionException as f:
+        print(f)
     assert victime.pv <= 10
 
 def test_soigner():
     victime = Soigneur(0, "Mamie")
     docteur = Soigneur(10, "Médecin", 0, 0, 10)
-    docteur.soigner(victime)
+    try:
+        docteur.soigner(victime)
+    except FailedActionException as f:
+        print(f)
     assert victime.pv == 10
 
 def test_paladin():
@@ -46,29 +52,44 @@ def test_distance():
 def test_attaque_distance():
     perso1 = Guerrier(100, "1", 0, 0, 10)
     perso2 = Guerrier(100, "2", 1, 0)
-    perso1.attaquer(perso2)
+    try:
+        perso1.attaquer(perso2)
+    except FailedActionException as f:
+        print(f)
     print(perso1)
     assert perso2.pv >= 90
 
     inchange = perso2.pv
     perso2.bouger(20,0)
-    perso1.attaquer(perso2)
+    try:
+        perso1.attaquer(perso2)
+    except FailedActionException as f:
+        print(f)
     assert Personnage.distance(perso1, perso2) > 10
     assert perso2.pv == inchange
 
 def test_martyr():
     perso1 = Martyr(100, "1")
     perso2 = Guerrier(100, "2", 1, 0)
-    perso1.attaquer(perso2)
+    try:
+        perso1.attaquer(perso2)
+    except FailedActionException as f:
+        print(f)
     assert perso1.pv < 100 and perso2.pv < 100
 
 def test_soin_distance():
     perso1 = Soigneur(100, "1", 20, 0, 10)
     perso2 = Guerrier(10, "2", 1, 0)
-    perso1.soigner(perso2)
+    try:
+        perso1.soigner(perso2)
+    except FailedActionException as f:
+        print(f)
     assert perso2.pv == 10
     perso1.bouger(-20,0)
-    perso1.soigner(perso2)
+    try:
+        perso1.soigner(perso2)
+    except FailedActionException as f:
+        print(f)
     assert perso2.pv >= 10
 
 def test_equipe():
@@ -127,7 +148,7 @@ def test_exception():
     try:
         p1 = Soigneur(20, "1", 0.0, 0.0, 80)
         p1.ajouter_pv(-100)
-    except OutOfRangePV:
+    except (HealedException, DeathException):
         assert (p1.pv < 100) or (p1.pv > 0)
 
 def test_outer_exception():

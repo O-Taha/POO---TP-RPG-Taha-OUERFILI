@@ -20,10 +20,6 @@ class Personnage:
         return max(mini, min(n, maxi))
     
     def __init__(self, pv: int = 100, nom: str = None, x: float = 0.0, y: float = 0.0):
-        if (pv > 100) or (pv < 0):
-            raise OutOfRangePV()
-        else:
-            self._pv = int(pv)
         
         Personnage.nb += 1
         
@@ -35,6 +31,12 @@ class Personnage:
         self._y = float(y)
         self._stats = "" # Initialisé ici pour être hérité des sous-classes
         self._action = None 
+        if (pv > 100): 
+            raise HealedException(self)
+        elif (pv < 0):
+            raise DeathException(self)
+        else:
+            self._pv = int(pv)
     
     def bouger(self, dx: float, dy: float):
         self._x += dx
@@ -47,8 +49,10 @@ class Personnage:
     @pv.setter
     def pv(self, val):
         self._pv = val
-        if (self._pv > 100) or (self._pv < 0):
-            raise OutOfRangePV()
+        if (self._pv > 100): 
+            raise HealedException(self)
+        elif (self._pv < 0):
+            raise DeathException(self)
 
     @property
     def x(self):
@@ -65,15 +69,21 @@ class Personnage:
     def ajouter_pv(self, pv: int):
         try:
             self.pv += int(pv)
-        except OutOfRangePV as OOR:
-            print(OOR)
-            raise OutOfRangePV()
+        except HealedException as h:
+            print(h)
+            raise HealedException(self)
+        except DeathException as d:
+            print(d)
+            raise DeathException(self)
         finally:
             final_pv = Personnage.clamp(self.pv, 0, 100)
             self.pv = final_pv
     
     def se_reposer(self):
-        return self.ajouter_pv(Personnage.rand(5, 10))
+        try:
+            self.ajouter_pv(Personnage.rand(5, 10))
+        except HealedException as h:
+            raise
 
     def ajouter_action(self, custom_func):
         self._action = custom_func
@@ -233,11 +243,16 @@ class Guerrier(Personnage, IAttaquer):
                 # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
                 # attaque inversement proportionnelle
                     # * 10 pour augmenter les dégats
-            except OutOfRangePV:
-                print("Le personnage est mort...\n")
-            finally:
-                return
-        print("Attaque échouée...")
+            except DeathException as d:
+                raise
+                # PAR PITIE, NE JAMAIS ECRIRE :
+                # finally:
+                #   return
+                # Cela annule l'exception !
+                # https://stackoverflow.com/questions/40416121/can-we-return-after-raise-statement
+                # https://discuss.python.org/t/why-arent-exceptions-re-raised-if-finally-contains-a-return-break-continue/18164
+        else:
+            raise FailedActionException("Attaque")
 
     def __str__(self) -> str:
         return Personnage.__str__(self) + self._stats
@@ -286,11 +301,10 @@ class Soigneur(Personnage, ISoigner):
         if (dist < 10):
             try: 
                 other.ajouter_pv(self._soin)
-            except OutOfRangePV:
-                print("Le personnage est gonflé à bloc !\n")
-            finally:
-                return
-        print("Soin échoué...")
+            except HealedException as h:
+                raise
+        else:
+            raise FailedActionException("Soin")
 
     def __str__(self) -> str:
         return Personnage.__str__(self) + self._stats
@@ -331,14 +345,14 @@ class Paladin(Personnage, IAttaquer, ISoigner):
     def attaquer(self, other: Personnage):  
         try: 
             other.ajouter_pv(-(self._atk))
-        except OutOfRangePV:
-            print("Le personnage est mort...\n")
+        except DeathException as d:
+            raise
 
     def soigner(self, other: Personnage): 
         try: 
             other.ajouter_pv(self._soin)
-        except OutOfRangePV:
-            print("Le personnage est gonflé à bloc !\n")
+        except HealedException as h:
+            raise
     
     def __str__(self) -> str:
         return Personnage.__str__(self) + self._stats
@@ -384,19 +398,18 @@ class Martyr(Guerrier):
             dommages = -(self._atk)//int(dist+1)
             try: 
                 other.ajouter_pv(dommages) 
-            except OutOfRangePV:
-                print("Le personnage est mort...\n")
+            except DeathException as d:
+                raise
             else:
                 try: 
                     self.ajouter_pv(dommages//10)
                     # 10 * dist = pourcentage d'éloignement (de 0 à 100%)
                     # attaque inversement proportionnelle
                     # * 10 pour augmenter les dégats
-                except OutOfRangePV:
-                    print("Le personnage est mort...\n")
-            finally:
-                return
-        print("Attaque échouée...")
+                except DeathException as d:
+                    raise
+        else:
+            raise FailedActionException("Attaque")
 
     def __str__(self) -> str:
         return Personnage.__str__(self) + self._stats
@@ -405,6 +418,14 @@ class Martyr(Guerrier):
 #Exceptions personnalisées#
 ###########################
 
-class OutOfRangePV(Exception):
-    def __init__(self):
-        Exception.__init__(self, "\nLes points de vie sortent du range [0; 100] !\n")
+class DeathException(Exception):
+    def __init__(self, chara: Personnage):
+        Exception.__init__(self, f"{chara.nom} est mort...\n")
+
+class HealedException(Exception):
+    def __init__(self, chara: Personnage):
+        Exception.__init__(self, f"{chara.nom} est gonflé à bloc !\n")
+
+class FailedActionException(Exception):
+    def __init__(self, action: str):
+        Exception.__init__(self, action + " échoué(e)...\n")
