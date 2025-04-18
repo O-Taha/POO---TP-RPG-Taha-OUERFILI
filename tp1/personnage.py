@@ -33,7 +33,7 @@ class Personnage:
         self._action = None 
         if (pv > 100): 
             raise HealedException(self)
-        elif (pv < 0):
+        elif (pv <= 0):
             raise DeathException(self)
         else:
             self._pv = int(pv)
@@ -51,7 +51,7 @@ class Personnage:
         self._pv = val
         if (self._pv > 100): 
             raise HealedException(self)
-        elif (self._pv < 0):
+        elif (self._pv <= 0):
             raise DeathException(self)
 
     @property

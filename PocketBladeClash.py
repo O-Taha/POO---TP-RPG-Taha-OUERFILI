@@ -18,6 +18,9 @@ class Application(tk.Tk):
 	def __init__(self):
 		tk.Tk.__init__(self)
 		self.attributes('-topmost',True)
+		self.bg = tk.PhotoImage(file = "Pocket_Blade_Clash_BG.png")
+		self.imageframe = tk.Label(self, image = self.bg)
+		self.imageframe.place(x=0, y=0, relwidth=1, relheight=1)
 		self.initialiser_equipes()
 		self.initialiser_fenetre()
 		self.geometry("1070x400+100+100") 
@@ -86,6 +89,8 @@ class Application(tk.Tk):
 		del(p)
 
 	def attaque(self, event):
+		morts = set()		# Pour éviter les doublons des messages de mort chez le martyr 
+							# qui peut mourir de ses propres mains et d'une attaque à la fois
 		try:
 			nom_perso1 = self.listbox1.get(self.listbox1.curselection())
 			nom_perso2 = self.listbox2.get(self.listbox2.curselection())
@@ -106,6 +111,7 @@ class Application(tk.Tk):
 					# imaginer un handling plus spécifique et varié dans un
 					# jeu plus complexe
 				except DeathException as d:
+					morts.add(str(d))
 					tk.messagebox.showinfo(message = d)
 
 				try:
@@ -113,7 +119,8 @@ class Application(tk.Tk):
 				except FailedActionException as f:
 					tk.messagebox.showinfo(message = f)
 				except DeathException as d:
-					tk.messagebox.showinfo(message = d)
+					if str(d) not in morts:
+						tk.messagebox.showinfo(message = d)
 
 				if p2.pv == 0:
 					self.tuer(p2)
@@ -153,6 +160,7 @@ class Application(tk.Tk):
 			else:
 				tk.messagebox.showwarning(message = "Aucun des 2 personnages ne peut attaquer...")
 			print(p1, p2)
+			morts.clear()
 			self.majSelect(None)
 
 	def soigne(self, event):
@@ -211,20 +219,21 @@ class Application(tk.Tk):
 			self.majSelect(None)
 	
 	def initialiser_fenetre(self):
+		self.ui = tk.Frame(self, relief = "raised", bd = 10)	#Permet de centrer l'interface dans la fenêtre
 		# Création de la listbox gauche		# Méthode initiale
 											# for p in self.equipe1.membres:
 											# 	self.listbox1.insert(tk.END,f"{p.nom}")
 		self.liste1 = tk.StringVar()
 		self.liste1.set([p.nom for p in self.equipe1.membres])
-		self.listbox1 = tk.Listbox(self, height = 6, font=("Helvetica", 16, "bold"), justify = "center", exportselection = False, listvariable=self.liste1, bd = 5, cursor = "gumby")
+		self.listbox1 = tk.Listbox(self.ui, height = 6, font=("Helvetica", 16, "bold"), justify = "center", exportselection = False, listvariable=self.liste1, bd = 5, cursor = "gumby")
 		self.listbox1.grid(row = 0, column = 0, pady = 30)
 
 		# Initialisation du champ gauche
 		self.perso_label1 = tk.StringVar()
 		self.listbox1.select_set(0)
 		self.perso_label1.set(f"{Application.obtenir_personnage(self.equipe1, self.listbox1.get(self.listbox1.curselection()))}")
-		self.label1 = tk.Label(self, width = 45, height = 7, font=("Helvetica", 14), textvariable = self.perso_label1, justify = "left")
-		self.label1.grid(row = 1, pady = 20)
+		self.label1 = tk.Label(self.ui, width = 30, height = 7, font=("Helvetica", 14), textvariable = self.perso_label1, justify = "left")
+		self.label1.grid(row = 1)
 
 		self.listbox1.bind("<<ListboxSelect>>", self.majSelect)
 		# L'argument event de la fonction a été déduit de : 
@@ -235,27 +244,30 @@ class Application(tk.Tk):
 		# Création de la listbox droite
 		self.liste2 = tk.StringVar()
 		self.liste2.set([p.nom for p in self.equipe2.membres])
-		self.listbox2 = tk.Listbox(self, height = 6, font=("Helvetica", 16, "bold"), justify = "center", exportselection = False, listvariable=self.liste2, bd = 5, cursor = "gumby")
-		self.listbox2.grid(row = 0, column = 4, pady = 30)
+		self.listbox2 = tk.Listbox(self.ui, height = 6, font=("Helvetica", 16, "bold"), justify = "center", exportselection = False, listvariable=self.liste2, bd = 5, cursor = "gumby")
+		self.listbox2.grid(row = 0, column = 4)
 
 		# Initialisation du champ droit
 		self.perso_label2 = tk.StringVar()
 		self.listbox2.select_set(0)
 		self.perso_label2.set(f"{Application.obtenir_personnage(self.equipe2, self.listbox2.get(self.listbox2.curselection()))}")
-		self.label2 = tk.Label(self, width = 45, height = 7, font=("Helvetica", 14), textvariable = self.perso_label2, justify = "left")
-		self.label2.grid(row = 1, column = 4, pady = 20)
+		self.label2 = tk.Label(self.ui, width = 30, height = 7, font=("Helvetica", 14), textvariable = self.perso_label2, justify = "left")
+		self.label2.grid(row = 1, column = 4)
 
 		self.listbox2.bind("<<ListboxSelect>>", self.majSelect)
 
 		#########################################
 
-		self.buttonAtk 	= tk.Button(self, relief = "groove", text = "Attaquer", bd =1, cursor = "target")
+		# Création des boutons
+		self.buttonAtk 	= tk.Button(self.ui, relief = "groove", text = "Attaquer", bd =1, cursor = "target")
 		self.buttonAtk.bind("<Button-1>", self.attaque)
-		self.buttonSoin = tk.Button(self, relief = "groove", text = "Soigner", bd =1, cursor = "heart")
+		self.buttonSoin = tk.Button(self.ui, relief = "groove", text = "Soigner", bd =1, cursor = "heart")
 		self.buttonSoin.bind("<Button-1>", self.soigne)
 
 		self.buttonAtk.grid(row = 0, column = 2)
 		self.buttonSoin.grid(row = 0, column = 3)
+		
+		self.ui.pack(expand = 1)
 
 
 if __name__ == "__main__":
