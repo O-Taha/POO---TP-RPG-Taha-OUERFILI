@@ -1,6 +1,8 @@
 import random
 import math
 from typing import Optional
+from personnage import *
+from evenement import *
 
 #Optional TO-DO : evenement = var de classe
 class Arene:
@@ -8,7 +10,7 @@ class Arene:
 	def __init__(self, nb_tours_max):
 		self.personnages = list()
 		self.evenements = list()
-		self.event_courant = selectionner_evenement()
+		self.event_courant = None
 		self.nb_tours_max = nb_tours_max
 		self.nb_tours = 0
 
@@ -27,7 +29,7 @@ class Arene:
 	def selectionner_evenement(self):
 		# Sélectionne un événement aléatoire parmi la liste des événements
 		# disponibles dans l'arène
-		event = random.choice(self.evenement)
+		event = random.choice(self.evenements)
 		self.event_courant = event
 		# et le définit comme événement courant
 		return event
@@ -46,6 +48,8 @@ class Arene:
 		while (perso1 == perso2): # Pour éviter d'avoir le même personnage
 			perso1 = self.personnage_aleatoire()
 			perso2 = self.personnage_aleatoire()
+		
+		print(self.event_courant.nom, perso1, perso2)
 
 	def gagnant(self):
 	# S'il ne reste qu'un personnage vivant dans l'arene, renvoie ce personnage,
@@ -59,5 +63,6 @@ class Arene:
 		# Tant qu'un gagnant n'est pas désigné
 		# ou que le nombre maximal de tours n'est pas atteint,
 		# lance un nouveau tour.
-		while self.gagnant() == None or self.nb_tours < self.nb_tours_max:
+		while self.gagnant() is None or self.nb_tours < self.nb_tours_max:
 			self.tour()
+			

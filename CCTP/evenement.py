@@ -1,15 +1,20 @@
 import random
 import math
 from typing import Optional
+from personnage import *
 
 class Evenement:
 
 	def __init__(self, event):
-		self._event = event
+		self._nom = event
 
 	def appliquer(self, perso: Personnage):
 		# Applique l'événement à la cible
 		return NotImplementedError
+
+	@property
+	def nom(self):
+		return self._nom
 		
 class Incendie(Evenement):
 
@@ -18,7 +23,7 @@ class Incendie(Evenement):
 		self._dommages = -10
 
 	def appliquer(self, perso: Personnage):
-		perso.ajouter_pv(self.dommages)
+		perso.ajouter_pv(self._dommages)
 
 		
 class Soin(Evenement):
@@ -28,7 +33,7 @@ class Soin(Evenement):
 		self._soins = 10
 
 	def appliquer(self, perso: Personnage):
-		perso.ajouter_pv(self.soin)
+		perso.ajouter_pv(self._soins)
 		if perso.pv > perso.pv_max:
 			perso.pv = perso.pv_max # On exploite simplement les setters/getters pour plus de
 									# concision
@@ -40,4 +45,4 @@ class Esquive(Evenement):
 		self._dist = 2
 
 	def appliquer(self, perso: Personnage):
-		perso.bouger(self.dist, self.dist)
+		perso.bouger(self._dist, self._dist)
