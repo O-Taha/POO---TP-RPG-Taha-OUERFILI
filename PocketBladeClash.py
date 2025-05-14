@@ -18,7 +18,7 @@ class Application(tk.Tk):
 	def __init__(self):
 		tk.Tk.__init__(self)
 		self.attributes('-topmost',True)
-		self.bg = tk.PhotoImage(file = "Pocket_Blade_Clash_BG.png")
+		self.bg = tk.PhotoImage(file = "/home/taha/Documents/Lien vers S6/POO/poo-tp-taha-ouerfili/Pocket_Blade_Clash_BG.png")
 		self.imageframe = tk.Label(self, image = self.bg)
 		self.imageframe.place(x=0, y=0, relwidth=1, relheight=1)
 		self.initialiser_equipes()
