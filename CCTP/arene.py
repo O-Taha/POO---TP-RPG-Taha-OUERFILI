@@ -35,8 +35,7 @@ class Arene:
 	def appliquer_evenement(self):
 		# applique l'événement courant à tous les personnages de l'arène
 		for perso in self.personnages:
-			#appliquer event ############################ TODO
-			pass
+			self.event_courant.appliquer(perso)
 
 	def tour(self):
 		# Applique l'événement courant, puis
@@ -47,7 +46,7 @@ class Arene:
 		while (perso1 == perso2): # Pour éviter d'avoir le même personnage
 			perso1 = self.personnage_aleatoire()
 			perso2 = self.personnage_aleatoire()
-			
+
 	def gagnant(self):
 	# S'il ne reste qu'un personnage vivant dans l'arene, renvoie ce personnage,
 	# sinon renvoie None
