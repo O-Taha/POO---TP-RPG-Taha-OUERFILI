@@ -5,7 +5,7 @@ from evenement import *
 def main():
 
 	# instanciation d’une Arene avec un nombre maximum de tours défini;
-	arene = Arene(5)
+	arene = Arene(200)
 
 	# instanciation d’au moins 4 Personnage différents et ajout à l’Arene ;
 	for i in range(4):
@@ -33,7 +33,7 @@ def main():
 	
 	# affichage du gagnant, s’il y en a un, ou du message approprié si le nombre maximum de tours est atteint.
 	# Si on atteint cette ligne, impossible que gagant soit None, on peut directement l'utiliser
-	print("\nLe gagnant est...", arene.gagnant)
+	print("\nLe gagnant est...", arene.gagnant())
 
 if __name__ == "__main__":
     main()

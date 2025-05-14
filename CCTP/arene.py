@@ -41,6 +41,7 @@ class Arene:
 
 	def tour(self):
 		# Applique l'événement courant, puis
+		self.selectionner_evenement()
 		self.appliquer_evenement()
 		# choisit un personnage et le fait agir sur un autre personnage
 		perso1 = self.personnage_aleatoire()
@@ -48,7 +49,7 @@ class Arene:
 		while (perso1 == perso2): # Pour éviter d'avoir le même personnage
 			perso1 = self.personnage_aleatoire()
 			perso2 = self.personnage_aleatoire()
-		
+		perso1.attaquer(perso2)
 		print(self.event_courant.nom, perso1, perso2)
 
 	def gagnant(self):
@@ -63,6 +64,9 @@ class Arene:
 		# Tant qu'un gagnant n'est pas désigné
 		# ou que le nombre maximal de tours n'est pas atteint,
 		# lance un nouveau tour.
-		while self.gagnant() is None or self.nb_tours < self.nb_tours_max:
+		while self.gagnant() is None and self.nb_tours < self.nb_tours_max:
+			print(f"{self.nb_tours=}")
 			self.tour()
+			self.nb_tours += 1
+			print("\n")
 			

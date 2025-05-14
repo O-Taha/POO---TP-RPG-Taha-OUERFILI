@@ -23,7 +23,10 @@ class Incendie(Evenement):
 		self._dommages = -10
 
 	def appliquer(self, perso: Personnage):
-		perso.ajouter_pv(self._dommages)
+		try:
+			perso.ajouter_pv(self._dommages)
+		except DeathException as d:
+			del perso
 
 		
 class Soin(Evenement):
